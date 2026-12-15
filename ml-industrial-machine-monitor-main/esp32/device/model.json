@@ -1,0 +1,42 @@
+{
+ "trained": true,
+ "version": 1,
+ "created": "2026-11-23 00:40",
+ "features": [
+  "bias",
+  "speed_base",
+  "speed_shoulder",
+  "speed_elbow",
+  "speed_wrist_pitch",
+  "speed_wrist_roll",
+  "speed_claw",
+  "cos_shoulder",
+  "sin_shoulder",
+  "cos_elbow",
+  "sin_elbow",
+  "cos_sh_el",
+  "sin_sh_el"
+ ],
+ "weights": [
+  -0.151408,
+  0.193038,
+  0.116732,
+  0.155688,
+  -0.215409,
+  0.010053,
+  -0.062694,
+  0.251733,
+  -0.00964,
+  -0.035237,
+  -0.105118,
+  -0.023609,
+  0.155798
+ ],
+ "sigma": 0.02,
+ "warn_z": 4.0,
+ "collision_z": 7.0,
+ "ema_alpha": 0.5,
+ "n_train": 44519,
+ "r2": 0.7507,
+ "false_alarm_pct": 0.238
+}

@@ -1,0 +1,429 @@
+<title>Arm Wiring Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one wide schematic sheet, then a wire schedule grouped by connector, then the power-up checklist */
+:root {
+  --bg: #f6f7f5; --panel: #ffffff; --ink: #1b211d; --muted: #5d6660; --rule: #d9ded9;
+  --accent: #2f6b4f;
+  --w-power: #d23b2e; --w-gnd: #3a3f3c; --w-logic: #d98a12; --w-signal: #2a64c8;
+  --w-scl: #8a44c2; --w-sda: #12907e; --w-esp: #7b8580;
+  --box: #ffffff; --box-line: #9aa39d; --box-fill: #eef1ee;
+  --tag-bg: #eef3f0; --warn-bg: #fff4e2; --warn-ink: #7a4a00;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121614; --panel: #1a1f1c; --ink: #e6ebe7; --muted: #9aa69f; --rule: #2d3530;
+  --accent: #6cc59a;
+  --w-power: #ff6b5c; --w-gnd: #b9c2bc; --w-logic: #f2a93b; --w-signal: #6aa0ff;
+  --w-scl: #c08af0; --w-sda: #3fd1bb; --w-esp: #8f9a94;
+  --box: #1f2521; --box-line: #56605a; --box-fill: #242b27;
+  --tag-bg: #223029; --warn-bg: #3a2c12; --warn-ink: #ffd28a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1c; --ink: #e6ebe7; --muted: #9aa69f; --rule: #2d3530;
+  --accent: #6cc59a;
+  --w-power: #ff6b5c; --w-gnd: #b9c2bc; --w-logic: #f2a93b; --w-signal: #6aa0ff;
+  --w-scl: #c08af0; --w-sda: #3fd1bb; --w-esp: #8f9a94;
+  --box: #1f2521; --box-line: #56605a; --box-fill: #242b27;
+  --tag-bg: #223029; --warn-bg: #3a2c12; --warn-ink: #ffd28a; color-scheme: dark }
+
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--f-display); font-size: clamp(28px, 4vw, 40px); margin: 0; line-height: 1.1; text-wrap: balance; }
+h2 { font-family: var(--f-display); font-size: 22px; margin: 0; text-wrap: balance; }
+h3 { font-family: var(--f-display); font-size: 17px; margin: 0; }
+.lede { color: var(--muted); max-width: 70ch; margin: 0; }
+.sheet { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 14px; }
+.scroll { overflow-x: auto; }
+.scroll svg { display: block; width: 100%; height: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); padding: 10px 4px 2px; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.sw { width: 26px; height: 0; border-top: 3px solid; display: inline-block; }
+.sw.dash { border-top-style: dashed; }
+
+svg text { font-family: var(--f-mono); fill: var(--ink); }
+svg .t { font-size: 13px; font-weight: 600; font-family: var(--f-body); }
+svg .s { font-size: 11px; fill: var(--muted); }
+svg .p { font-size: 11px; }
+svg .box { fill: var(--box); stroke: var(--box-line); stroke-width: 1; }
+svg .board { fill: var(--box-fill); stroke: var(--box-line); stroke-width: 1; }
+svg .pin { fill: var(--panel); stroke: var(--ink); stroke-width: 1; }
+svg .wire { fill: none; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+svg .power { stroke: var(--w-power); stroke-width: 3.4; }
+svg .gnd { stroke: var(--w-gnd); }
+svg .logic { stroke: var(--w-logic); }
+svg .sig { stroke: var(--w-signal); }
+svg .scl { stroke: var(--w-scl); }
+svg .sda { stroke: var(--w-sda); }
+svg .esp { stroke: var(--w-esp); stroke-dasharray: 6 5; }
+svg .nc { fill: var(--muted); font-size: 10px; }
+
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+.group { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 16px; display: grid; gap: 10px; min-width: 0; align-content: start; }
+.group p { margin: 0; color: var(--muted); font-size: 13.5px; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; padding: 4px 8px 6px 0; border-bottom: 1px solid var(--rule); }
+td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.pinc { font-family: var(--f-mono); font-weight: 600; white-space: nowrap; }
+td .where { display: block; color: var(--muted); font-size: 12.5px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.tag { font-family: var(--f-mono); font-size: 12px; background: var(--tag-bg); padding: 1px 6px; border-radius: 4px; }
+.warn { background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; }
+.cols2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+ol.check { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+ol.check li { padding-left: 4px; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: 13.5px; }
+.facts dt { font-family: var(--f-mono); color: var(--muted); }
+.facts dd { margin: 0; }
+footer { color: var(--muted); font-size: 12.5px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">6-DOF servo arm · STM32 Nucleo-F446RE · reassembly sheet</div>
+    <h1>Arm Wiring Map</h1>
+    <p class="lede">Every wire in the arm, from the battery to the last sensor, with the exact pin at both ends. Pin names match the firmware in <span class="tag">ARMsimu/Core/Src/main.c</span> as of 22 Nov 2026.</p>
+  </header>
+
+  <section class="sheet" aria-label="Full system wiring diagram">
+    <div class="scroll">
+<svg viewBox="0 0 1200 720" role="img" aria-labelledby="dgT dgD">
+<title id="dgT">Full wiring diagram of the robotic arm</title>
+<desc id="dgD">Battery to buck converter to ACS712 current sensor to PCA9685 servo driver to six servos. ACS712, DHT11, PCA9685 and ESP32 connect to the STM32 Nucleo pins listed in the tables below. MPU6050 connects to the PCA9685 spare header.</desc>
+
+<!-- ===== Power path wires ===== -->
+<path class="wire power" d="M190 90 H250"/>
+<path class="wire gnd" d="M190 55 H250"/>
+<path class="wire power" d="M420 90 H500"/>
+<path class="wire gnd" d="M420 55 H440 V14 H820 V30"/>
+<path class="wire power" d="M670 90 H760"/>
+<!-- Servo outputs -->
+<g class="wire power" style="stroke-width:2">
+  <path d="M1040 55 H1080"/><path d="M1040 80 H1080"/><path d="M1040 105 H1080"/>
+  <path d="M1040 130 H1080"/><path d="M1040 155 H1080"/><path d="M1040 180 H1080"/>
+</g>
+
+<!-- ===== ACS712 header to Nucleo ===== -->
+<path class="wire logic" d="M530 140 V200 H300 V355 H330"/>
+<path class="wire sig" d="M585 140 V220 H315 V330 H330"/>
+<path class="wire gnd" d="M640 140 V300"/>
+
+<!-- ===== PCA9685 logic header to Nucleo ===== -->
+<path class="wire logic" d="M790 200 V330 H730"/>
+<path class="wire gnd" d="M815 200 V355 H730"/>
+<path class="wire scl" d="M840 200 V380 H730"/>
+<path class="wire sda" d="M865 200 V405 H730"/>
+
+<!-- ===== PCA9685 spare header to MPU6050 ===== -->
+<path class="wire logic" d="M920 200 V330"/>
+<path class="wire gnd" d="M950 200 V330"/>
+<path class="wire scl" d="M980 200 V330"/>
+<path class="wire sda" d="M1010 200 V330"/>
+
+<!-- ===== DHT11 to Nucleo ===== -->
+<path class="wire logic" d="M210 475 H330"/>
+<path class="wire gnd" d="M210 505 H330"/>
+<path class="wire sig" d="M210 535 H330"/>
+
+<!-- ===== ESP32 (next step) ===== -->
+<path class="wire esp" d="M730 505 H890"/>
+<path class="wire esp" d="M730 530 H890"/>
+<path class="wire esp" d="M730 555 H890"/>
+
+<!-- ===== USB ===== -->
+<path class="wire gnd" d="M530 600 V650" style="stroke-dasharray:2 4"/>
+
+<!-- ===== Boxes ===== -->
+<!-- Battery -->
+<rect class="box" x="20" y="25" width="170" height="90" rx="8"/>
+<text class="t" x="34" y="78">Battery pack</text>
+<text class="s" x="34" y="94">2 × 18650</text>
+<text class="s" x="34" y="108">7.4–8.4 V</text>
+<text class="p" x="178" y="59" text-anchor="end">−</text>
+<text class="p" x="178" y="94" text-anchor="end">+</text>
+
+<!-- Buck -->
+<rect class="box" x="250" y="25" width="170" height="90" rx="8"/>
+<text class="p" x="258" y="59">IN−</text><text class="p" x="258" y="94">IN+</text>
+<text class="p" x="412" y="59" text-anchor="end">OUT−</text><text class="p" x="412" y="94" text-anchor="end">OUT+</text>
+<text class="t" x="335" y="74" text-anchor="middle">Buck converter</text>
+<text class="s" x="335" y="112" text-anchor="middle">set to 5.0 V</text>
+
+<!-- ACS712 -->
+<rect class="box" x="500" y="40" width="170" height="100" rx="8"/>
+<text class="t" x="585" y="62" text-anchor="middle">ACS712 · 05B</text>
+<text class="s" x="585" y="78" text-anchor="middle">5 A · 185 mV/A</text>
+<text class="p" x="508" y="94">IP+</text><text class="p" x="662" y="94" text-anchor="end">IP−</text>
+<text class="p" x="530" y="130" text-anchor="middle">VCC</text>
+<text class="p" x="585" y="130" text-anchor="middle">OUT</text>
+<text class="p" x="640" y="130" text-anchor="middle">GND</text>
+
+<!-- PCA9685 -->
+<rect class="board" x="760" y="30" width="280" height="170" rx="8"/>
+<text class="t" x="900" y="62" text-anchor="middle">PCA9685 servo driver</text>
+<text class="s" x="900" y="78" text-anchor="middle">I²C 0x40 · 50 Hz PWM</text>
+<text class="p" x="768" y="94">V+</text>
+<text class="p" x="820" y="46" text-anchor="middle">GND</text>
+<text class="s" x="827" y="152" text-anchor="middle">logic header</text>
+<text class="s" x="827" y="166" text-anchor="middle">(OE, V+ unused)</text>
+<text class="p" x="790" y="190" text-anchor="middle" style="font-size:9px">VCC</text>
+<text class="p" x="815" y="190" text-anchor="middle" style="font-size:9px">GND</text>
+<text class="p" x="840" y="190" text-anchor="middle" style="font-size:9px">SCL</text>
+<text class="p" x="865" y="190" text-anchor="middle" style="font-size:9px">SDA</text>
+<text class="s" x="965" y="152" text-anchor="middle">spare header</text>
+<text class="p" x="920" y="190" text-anchor="middle" style="font-size:9px">VCC</text>
+<text class="p" x="950" y="190" text-anchor="middle" style="font-size:9px">GND</text>
+<text class="p" x="980" y="190" text-anchor="middle" style="font-size:9px">SCL</text>
+<text class="p" x="1010" y="190" text-anchor="middle" style="font-size:9px">SDA</text>
+<text class="p" x="1032" y="59" text-anchor="end">ch0</text><text class="p" x="1032" y="84" text-anchor="end">ch1</text>
+<text class="p" x="1032" y="109" text-anchor="end">ch2</text><text class="p" x="1032" y="134" text-anchor="end">ch3</text>
+<text class="p" x="1032" y="159" text-anchor="end">ch4</text><text class="p" x="1032" y="184" text-anchor="end">ch5</text>
+
+<!-- Servos -->
+<g>
+  <rect class="box" x="1080" y="44" width="112" height="22" rx="4"/><text class="p" x="1088" y="59">Base · MG995</text>
+  <rect class="box" x="1080" y="69" width="112" height="22" rx="4"/><text class="p" x="1088" y="84">Shoulder · MG995</text>
+  <rect class="box" x="1080" y="94" width="112" height="22" rx="4"/><text class="p" x="1088" y="109">Elbow · MG995</text>
+  <rect class="box" x="1080" y="119" width="112" height="22" rx="4"/><text class="p" x="1088" y="134">Wr. pitch · SG90</text>
+  <rect class="box" x="1080" y="144" width="112" height="22" rx="4"/><text class="p" x="1088" y="159">Wr. roll · SG90</text>
+  <rect class="box" x="1080" y="169" width="112" height="22" rx="4"/><text class="p" x="1088" y="184">Claw · SG90</text>
+</g>
+
+<!-- MPU6050 -->
+<rect class="box" x="890" y="330" width="160" height="110" rx="8"/>
+<text class="p" x="920" y="346" text-anchor="middle" style="font-size:9px">VCC</text>
+<text class="p" x="950" y="346" text-anchor="middle" style="font-size:9px">GND</text>
+<text class="p" x="980" y="346" text-anchor="middle" style="font-size:9px">SCL</text>
+<text class="p" x="1010" y="346" text-anchor="middle" style="font-size:9px">SDA</text>
+<text class="t" x="970" y="378" text-anchor="middle">MPU6050 · GY-521</text>
+<text class="s" x="970" y="396" text-anchor="middle">I²C 0x68 · on wrist roll</text>
+<text class="nc" x="970" y="428" text-anchor="middle">XDA XCL AD0 INT: not connected</text>
+
+<!-- ESP32 -->
+<rect class="box" x="890" y="480" width="160" height="100" rx="8" style="stroke-dasharray:6 5"/>
+<text class="p" x="898" y="509">GPIO16 RX</text>
+<text class="p" x="898" y="534">GPIO17 TX</text>
+<text class="p" x="898" y="559">GND</text>
+<text class="t" x="1042" y="500" text-anchor="end">ESP32</text>
+<text class="s" x="1042" y="572" text-anchor="end">next step</text>
+
+<!-- DHT11 -->
+<rect class="box" x="40" y="450" width="170" height="110" rx="8"/>
+<text class="t" x="56" y="474">DHT11 module</text>
+<text class="s" x="56" y="492">read 1×/s</text>
+<text class="p" x="200" y="479" text-anchor="end">VCC</text>
+<text class="p" x="200" y="509" text-anchor="end">GND</text>
+<text class="p" x="200" y="539" text-anchor="end">DATA</text>
+<text class="nc" x="56" y="550">use printed labels</text>
+
+<!-- Nucleo -->
+<rect class="board" x="330" y="300" width="400" height="300" rx="10"/>
+<text class="t" x="530" y="440" text-anchor="middle">STM32 Nucleo-F446RE</text>
+<text class="s" x="530" y="456" text-anchor="middle">USB = power + /dev/ttyACM0 + flashing</text>
+<text class="p" x="342" y="334">A0 = PA0</text>
+<text class="p" x="342" y="359">5V</text>
+<text class="p" x="342" y="479">IOREF (3.3 V)</text>
+<text class="p" x="342" y="509">GND</text>
+<text class="p" x="342" y="539">A1 = PA1</text>
+<text class="p" x="640" y="316" text-anchor="middle">GND (CN5)</text>
+<text class="p" x="718" y="334" text-anchor="end">3V3</text>
+<text class="p" x="718" y="359" text-anchor="end">GND</text>
+<text class="p" x="718" y="384" text-anchor="end">D15 = PB8 (SCL)</text>
+<text class="p" x="718" y="409" text-anchor="end">D14 = PB9 (SDA)</text>
+<text class="p" x="718" y="509" text-anchor="end">PC6 · CN10-4</text>
+<text class="p" x="718" y="534" text-anchor="end">PC7 · D9</text>
+<text class="p" x="718" y="559" text-anchor="end">GND</text>
+<text class="p" x="530" y="592" text-anchor="middle">USB (ST-LINK)</text>
+
+<!-- Laptop -->
+<rect class="box" x="430" y="650" width="200" height="50" rx="8"/>
+<text class="t" x="530" y="672" text-anchor="middle">Laptop · ROS 2</text>
+<text class="s" x="530" y="690" text-anchor="middle">115200 baud</text>
+
+<!-- pin dots -->
+<g class="pin">
+  <circle cx="190" cy="55" r="3.5"/><circle cx="190" cy="90" r="3.5"/>
+  <circle cx="250" cy="55" r="3.5"/><circle cx="250" cy="90" r="3.5"/>
+  <circle cx="420" cy="55" r="3.5"/><circle cx="420" cy="90" r="3.5"/>
+  <circle cx="500" cy="90" r="3.5"/><circle cx="670" cy="90" r="3.5"/>
+  <circle cx="530" cy="140" r="3.5"/><circle cx="585" cy="140" r="3.5"/><circle cx="640" cy="140" r="3.5"/>
+  <circle cx="760" cy="90" r="3.5"/><circle cx="820" cy="30" r="3.5"/>
+  <circle cx="790" cy="200" r="3.5"/><circle cx="815" cy="200" r="3.5"/><circle cx="840" cy="200" r="3.5"/><circle cx="865" cy="200" r="3.5"/>
+  <circle cx="920" cy="200" r="3.5"/><circle cx="950" cy="200" r="3.5"/><circle cx="980" cy="200" r="3.5"/><circle cx="1010" cy="200" r="3.5"/>
+  <circle cx="920" cy="330" r="3.5"/><circle cx="950" cy="330" r="3.5"/><circle cx="980" cy="330" r="3.5"/><circle cx="1010" cy="330" r="3.5"/>
+  <circle cx="210" cy="475" r="3.5"/><circle cx="210" cy="505" r="3.5"/><circle cx="210" cy="535" r="3.5"/>
+  <circle cx="330" cy="330" r="3.5"/><circle cx="330" cy="355" r="3.5"/>
+  <circle cx="330" cy="475" r="3.5"/><circle cx="330" cy="505" r="3.5"/><circle cx="330" cy="535" r="3.5"/>
+  <circle cx="640" cy="300" r="3.5"/>
+  <circle cx="730" cy="330" r="3.5"/><circle cx="730" cy="355" r="3.5"/><circle cx="730" cy="380" r="3.5"/><circle cx="730" cy="405" r="3.5"/>
+  <circle cx="730" cy="505" r="3.5"/><circle cx="730" cy="530" r="3.5"/><circle cx="730" cy="555" r="3.5"/>
+  <circle cx="890" cy="505" r="3.5"/><circle cx="890" cy="530" r="3.5"/><circle cx="890" cy="555" r="3.5"/>
+</g>
+</svg>
+    </div>
+    <div class="legend">
+      <span><i class="sw" style="border-color:var(--w-power)"></i>Servo power (thick wire)</span>
+      <span><i class="sw" style="border-color:var(--w-gnd)"></i>Ground</span>
+      <span><i class="sw" style="border-color:var(--w-logic)"></i>Sensor / logic power</span>
+      <span><i class="sw" style="border-color:var(--w-signal)"></i>Sensor signal</span>
+      <span><i class="sw" style="border-color:var(--w-scl)"></i>I²C SCL (clock)</span>
+      <span><i class="sw" style="border-color:var(--w-sda)"></i>I²C SDA (data)</span>
+      <span><i class="sw dash" style="border-color:var(--w-esp)"></i>ESP32 link, next step</span>
+    </div>
+  </section>
+
+  <section style="display:grid;gap:14px">
+    <h2>Wire by wire</h2>
+    <div class="groups">
+
+      <article class="group">
+        <h3>1 · Servo power</h3>
+        <table>
+          <thead><tr><th>From</th><th>To</th></tr></thead>
+          <tbody>
+            <tr><td class="pinc"><span class="dot" style="background:var(--w-power)"></span>Battery +</td><td class="pinc">Buck IN+</td></tr>
+            <tr><td class="pinc"><span class="dot" style="background:var(--w-gnd)"></span>Battery −</td><td class="pinc">Buck IN−</td></tr>
+            <tr><td class="pinc"><span class="dot" style="background:var(--w-power)"></span>Buck OUT+</td><td class="pinc">ACS712 screw IP+</td></tr>
+            <tr><td class="pinc"><span class="dot" style="background:var(--w-power)"></span>ACS712 screw IP−</td><td class="pinc">PCA9685 V+<span class="where">green screw terminal</span></td></tr>
+            <tr><td class="pinc"><span class="dot" style="background:var(--w-gnd)"></span>Buck OUT−</td><td class="pinc">PCA9685 GND<span class="where">green screw terminal</span></td></tr>
+          </tbody>
+        </table>
+        <p>All servo current flows through the ACS712. Set the buck to 5.0 V with the multimeter before connecting the PCA9685.</p>
+      </article>
+
+      <article class="group">
+        <h3>2 · ACS712 current sensor → Nucleo</h3>
+        <table>
+          <thead><tr><th>ACS712 pin</th><th>Nucleo pin</th></tr></thead>
+          <tbody>
+            <tr><td class="pinc"><span class="dot" style="background:var(--w-logic)"></span>VCC</td><td class="pinc">5V<span class="where">power header CN6</span></td></tr>
+            <tr><td class="pinc"><span class="dot" style="background:var(--w-signal)"></span>OUT</td><td class="pinc">A0 = PA0<span class="where">analog header CN8, 1st pin · direct, no resistors</span></td></tr>
+            <tr><td class="pinc"><span class="dot" style="background:var(--w-gnd)"></span>GND</td><td class="pinc">Any GND<span class="where">e.g. CN5 GND next to D13</span></td></tr>
+          </tbody>
+        </table>
+        <div class="warn">The 05B board's header reads VCC · OUT · GND. The spare 20A board is reversed (GND · OUT · VCC). Go by the printed labels.</div>
+      </article>
+
+      <article class="group">
+        <h3>3 · PCA9685 logic header → Nucleo</h3>
+        <table>
+          <thead><tr><th>PCA9685 pin</th><th>Nucleo pin</th></tr></thead>
+          <tbody>
+            <tr><td class="pinc"><span class="dot" style="background:var(--w-logic)"></span>VCC</td><td class="pinc">3V3<span class="where">power header CN6</span></td></tr>
+            <tr><td class="pinc"><span class="dot" style="background:var(--w-gnd)"></span>GND</td><td class="pinc">GND<span class="where">power header CN6</span></td></tr>
+            <tr><td class="pinc"><span class="dot" style="background:var(--w-scl)"></span>SCL</td><td class="pinc">D15 = PB8<span class="where">top pin of header CN5</span></td></tr>
+            <tr><td class="pinc"><span class="dot" style="background:var(--w-sda)"></span>SDA</td><td class="pinc">D14 = PB9<span class="where">2nd pin of CN5, under D15</span></td></tr>
+            <tr><td class="pinc">OE, V+</td><td>Not connected</td></tr>
+          </tbody>
+        </table>
+        <p>V+ on this small header is servo power. Never connect it to the Nucleo.</p>
+      </article>
+
+      <article class="group">
+        <h3>4 · Servos → PCA9685 channels</h3>
+        <table>
+          <thead><tr><th>Channel</th><th>Joint</th><th>Servo</th></tr></thead>
+          <tbody>
+            <tr><td class="pinc">ch0</td><td>Base</td><td>MG995</td></tr>
+            <tr><td class="pinc">ch1</td><td>Shoulder</td><td>MG995</td></tr>
+            <tr><td class="pinc">ch2</td><td>Elbow</td><td>MG995</td></tr>
+            <tr><td class="pinc">ch3</td><td>Wrist pitch</td><td>SG90</td></tr>
+            <tr><td class="pinc">ch4</td><td>Wrist roll</td><td>SG90</td></tr>
+            <tr><td class="pinc">ch5</td><td>Claw</td><td>SG90</td></tr>
+          </tbody>
+        </table>
+        <p>Plug each servo with brown/black on the GND row, red on V+, and orange/yellow on PWM. The firmware sets different pulse limits for MG995 and SG90, so keep each servo on its channel.</p>
+      </article>
+
+      <article class="group">
+        <h3>5 · MPU6050 → PCA9685 spare header</h3>
+        <table>
+          <thead><tr><th>MPU6050 pin</th><th>PCA9685 spare header</th></tr></thead>
+          <tbody>
+            <tr><td class="pinc"><span class="dot" style="background:var(--w-logic)"></span>VCC</td><td class="pinc">VCC</td></tr>
+            <tr><td class="pinc"><span class="dot" style="background:var(--w-gnd)"></span>GND</td><td class="pinc">GND</td></tr>
+            <tr><td class="pinc"><span class="dot" style="background:var(--w-scl)"></span>SCL</td><td class="pinc">SCL</td></tr>
+            <tr><td class="pinc"><span class="dot" style="background:var(--w-sda)"></span>SDA</td><td class="pinc">SDA</td></tr>
+            <tr><td class="pinc">XDA, XCL, AD0, INT</td><td>Not connected</td></tr>
+          </tbody>
+        </table>
+        <p>The spare header carries the same I²C bus as the logic header, so the Nucleo reaches the MPU6050 (0x68) and the PCA9685 (0x40) on PB8/PB9. Mounted on the wrist-roll link with double-sided tape. Keep these 4 wires under about 50 cm and twist SCL and SDA loosely.</p>
+      </article>
+
+      <article class="group">
+        <h3>6 · DHT11 → Nucleo</h3>
+        <table>
+          <thead><tr><th>DHT11 pin</th><th>Nucleo pin</th></tr></thead>
+          <tbody>
+            <tr><td class="pinc"><span class="dot" style="background:var(--w-logic)"></span>VCC</td><td class="pinc">IOREF (3.3 V)<span class="where">power header CN6, 2nd pin, above RESET</span></td></tr>
+            <tr><td class="pinc"><span class="dot" style="background:var(--w-gnd)"></span>GND</td><td class="pinc">GND<span class="where">power header CN6</span></td></tr>
+            <tr><td class="pinc"><span class="dot" style="background:var(--w-signal)"></span>DATA</td><td class="pinc">A1 = PA1<span class="where">analog header CN8, 2nd pin, under A0</span></td></tr>
+          </tbody>
+        </table>
+        <p>The module has its own pull-up resistor. Your two DHT11 boards print their pins in different orders, so use the labels. The first module held DATA at 0 V and was replaced; the replacement works.</p>
+      </article>
+
+      <article class="group">
+        <h3>7 · ESP32 ↔ Nucleo (next step)</h3>
+        <table>
+          <thead><tr><th>Nucleo pin</th><th>ESP32 pin</th></tr></thead>
+          <tbody>
+            <tr><td class="pinc"><span class="dot" style="background:var(--w-esp)"></span>PC6 · USART6 TX<span class="where">CN10 pin 4 (long right header)</span></td><td class="pinc">GPIO16 · RX</td></tr>
+            <tr><td class="pinc"><span class="dot" style="background:var(--w-esp)"></span>PC7 · USART6 RX<span class="where">Arduino D9</span></td><td class="pinc">GPIO17 · TX</td></tr>
+            <tr><td class="pinc"><span class="dot" style="background:var(--w-gnd)"></span>GND</td><td class="pinc">GND</td></tr>
+          </tbody>
+        </table>
+        <p>115200 baud, 3.3 V on both sides, so no level shifter is needed. TX goes to RX. Power the ESP32 from its own USB cable, not from the servo supply.</p>
+      </article>
+
+      <article class="group">
+        <h3>8 · Nucleo ↔ laptop</h3>
+        <table>
+          <tbody>
+            <tr><td class="pinc">USB (ST-LINK)</td><td>Laptop USB<span class="where">powers the Nucleo · <span class="tag">/dev/ttyACM0</span> at 115200 baud · flashing</span></td></tr>
+          </tbody>
+        </table>
+        <p>Start everything with <span class="tag">arm</span>, or <span class="tag">arm log</span> to record CSV data.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="cols2">
+    <article class="group">
+      <h3>Power-up checklist after reassembly</h3>
+      <ol class="check">
+        <li>All grounds are shared: battery −, buck OUT−, PCA9685, sensors, Nucleo and ESP32.</li>
+        <li>Buck output reads 5.0 V before the PCA9685 is connected.</li>
+        <li>PCA9685 small-header VCC goes to 3V3, never V+.</li>
+        <li>Each servo sits on its own channel, brown wire on GND.</li>
+        <li>Plug in the Nucleo USB and keep the arm still for about 1 s. The current sensor zeroes itself at boot.</li>
+        <li>Current direction check: ACS712 OUT must <b>drop</b> below 2.5 V when a servo works. If it rises, swap the two screw wires, or PA0 can see more than 3.3 V.</li>
+        <li>Run <span class="tag">arm log</span>. Idle current should read about 0.01–0.07 A, the IMU about 1 g total, and the DHT11 should show a real temperature.</li>
+      </ol>
+    </article>
+    <article class="group">
+      <h3>Numbers to remember</h3>
+      <dl class="facts">
+        <dt>I²C bus</dt><dd>PB8 SCL / PB9 SDA, 100 kHz</dd>
+        <dt>0x40</dt><dd>PCA9685 servo driver</dd>
+        <dt>0x68</dt><dd>MPU6050 (AD0 low)</dd>
+        <dt>PA0</dt><dd>ACS712 OUT, ADC1 channel 0</dd>
+        <dt>PA1</dt><dd>DHT11 DATA</dd>
+        <dt>USART2</dt><dd>PA2/PA3 → USB to laptop, 115200</dd>
+        <dt>USART6</dt><dd>PC6 TX / PC7 RX → ESP32, 115200</dd>
+        <dt>Collision</dt><dd>above 1.5 A for 60 ms → back off 8° and hold</dd>
+      </dl>
+      <div class="warn">Never press "Generate Code" in STM32CubeIDE: it deletes the custom firmware in main.c.</div>
+    </article>
+  </section>
+
+  <footer>Battery wiring assumes one 2×18650 pack feeding one buck converter for all six servos, as on the bench on 22 Nov 2026. If you split MG995 and SG90 power later, give each supply its own current path and keep the grounds joined.</footer>
+</div>
